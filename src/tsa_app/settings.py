@@ -109,11 +109,11 @@ db_engine = "django.db.backends.sqlite3" if MODE != "prod" else "django.db.backe
 
 pg_config = {
     "ENGINE": db_engine,
-    "NAME": os.getenv("DB_NAME", "trucksigns_db"),
-    "USER": os.getenv("DB_USER", "trucksigns_user"),
-    "PASSWORD": os.getenv("DB_PASSWORD", "supertrucksignsuser!"),
-    "HOST": os.getenv("DB_HOST", "localhost"),
-    "PORT": os.getenv("DB_PORT", "5432"),
+    "NAME": os.getenv("POSTGRES_DB", "trucksigns_db"),
+    "USER": os.getenv("POSTGRES_USER", "trucksigns_user"),
+    "PASSWORD": os.getenv("POSTGRES_PASSWORD", "supertrucksignsuser!"),
+    "HOST": os.getenv("POSTGRES_HOST", "localhost"),
+    "PORT": os.getenv("POSTGRES_PORT", "5432"),
 }
 
 sqlite_config = {
