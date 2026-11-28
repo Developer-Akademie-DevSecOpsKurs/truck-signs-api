@@ -17,6 +17,7 @@ The store also allows clients to upload their own designs and to customize them 
   - [Table of Contents](#table-of-contents)
   - [Prerequisites](#prerequisites)
   - [Quickstart](#quickstart)
+  - [Quickstart with Docker](#quickstart-with-docker)
   - [Usage](#usage)
     - [Settings](#settings)
     - [Models](#models)
@@ -35,12 +36,13 @@ The store also allows clients to upload their own designs and to customize them 
 
 * [Python 3.12.0](https://www.python.org/downloads/release/python-3120/)
 * [Git](https://git-scm.com/install/)
+* [Docker](https://www.docker.com/get-started/)
 
 ## Quickstart
 
 1. Clone the repo:
 ```bash
-git clone git@github.com:Developer-Akademie-DevSecOpsKurs/truck-signs-api.git
+git clone https://github.com/sinsin5252/truck-signs-api.git
 cd truck-signs-api
 ```
 
@@ -79,6 +81,72 @@ python src/manage.py collectstatic
 ```bash
 python src/manage.py runserver
 ```
+## Quickstart with Docker
+
+1. Clone the repo:
+```bash
+git clone https://github.com/sinsin5252/truck-signs-api.git
+cd truck-signs-api
+```
+
+2. Copy the content of the example.env file into a .env file:
+```bash
+cp example.env .env
+```
+>[!NOTE]
+> Edit .env file before continue with the next step
+
+3. Create Docker network
+```bash
+docker network create tsa-network
+```
+
+4. Create volumes
+```bash
+docker volume create postgres_data
+docker volume create backend_static
+docker volume create backend_media
+```
+
+5. Start PostgreSQL database
+```bash
+docker run -d \
+  --name tsa_db \
+  --restart unless-stopped \
+  --network tsa-network \
+  --network-alias db \
+  --env-file .env \
+  -v postgres_data:/var/lib/postgresql \
+  --health-cmd='pg_isready -U "$POSTGRES_USER" -d "$POSTGRES_DB"' \
+  --health-interval=10s \
+  --health-timeout=5s \
+  --health-retries=5 \
+  postgres:18.6-alpine
+```
+
+6. Build backend image
+```bash
+  docker build -t tsa_backend_image:local .
+```
+7. Start backend container
+```bash
+docker run -d \
+  --name tsa_backend \
+  --restart unless-stopped \
+  --network tsa-network \
+  --env-file .env \
+  -e DB_HOST=db \
+  -e DB_PORT=5432 \
+  -v backend_static:/app/src/staticfiles \
+  -v backend_media:/app/src/media \
+  -p 8020:8000 \
+  tsa_backend_image:local
+```
+>[!NOTE]
+> The website can also be easily built and started using Docker Compose:
+>```
+>docker compose up -d --build
+>```
 
 ## Usage
 
